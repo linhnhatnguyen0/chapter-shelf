@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Chapter Shelf",
+  "description": "Turn a comic chapter link, PDFs or images into a Kindle EPUB in one run. Also saves PDFs and image ZIPs.",
+  "version": "3.1.1",
+  "permissions": [
+    "scripting",
+    "downloads",
+    "storage",
+    "activeTab"
+  ],
+  "action": {
+    "default_title": "Open Chapter Shelf"
+  },
+  "background": {
+    "service_worker": "open.js"
+  },
+  "optional_host_permissions": [
+    "https://*/*"
+  ],
+  "minimum_chrome_version": "116",
+  "optional_permissions": [
+    "pageCapture"
+  ]
+}

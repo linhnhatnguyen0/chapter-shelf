@@ -1,0 +1,195 @@
+CHAPTER SHELF 3.1.1   |   Chrome 116 or newer
+
+WHAT'S NEW IN 3.1.1
+On Hinettruyen, Load Chapter List expands the chapter section and waits
+for the additional rows. The list includes chapter zero and decimal
+chapters. Paste a series or chapter URL, then click Load Chapter List.
+For example, enter 291-292, 312.5 and click Apply to select every listed
+chapter between 291 and 292 plus chapter 312.5.
+If verification is taking a while, check the Hinettruyen tab. You can
+also open the series in Chrome and retry once the list appears.
+
+WHAT'S NEW IN 3.1
+- Load Chapter List works across reader types. Open a chapter and click
+  the button to look for a chapter menu or a same-site series page.
+  The linked chapter is selected when the list includes it.
+- Tick individual chapters or type 1-5, 8, 129.1 and click Apply.
+  The book follows chapter number order. A range includes every matching
+  entry, so untick any duplicate editions you do not want.
+- Check the list before choosing Select All. Some readers show just one
+  page of results. On WEBTOON the number comes from episode_no in the URL
+  and can differ from the printed episode number.
+- If discovery fails, use First and Last for a consecutive run. Use First
+  and Last also clears a loaded list. Daomeoden uses its list exclusively.
+- To keep saved chapter records, update in the same extension folder.
+  Picked books on newly supported readers have their own save records,
+  so a combined book made with First and Last may be saved again.
+
+WHAT'S NEW IN 3.0
+- One pipeline instead of three tools. Paste a chapter or series link,
+  set the pages and the book, click Make EPUB. Chapter Shelf downloads
+  the chapters, lays out the Kindle pages and writes the EPUB in one run.
+- Every setting from the old Download, Pick chapters and PDF to EPUB tools
+  now lives on the same page: Kindle screen, long strip layout, landscape
+  pages (keep, fit, rotate, split), reading direction, grayscale, language.
+  Landscape handling and right to left reading now apply to website
+  chapters and Kindle image ZIPs too, not only to PDFs.
+- All chapters in one book: one EPUB with a contents entry per chapter,
+  saved in Downloads / Chapter Shelf / Books. Or keep one book per chapter.
+- Daomeoden links are recognised automatically. Load Chapter List shows
+  the whole series, even from a chapter link, with ranges such as 1-5, 8.
+- Files on this computer: PDFs (one chapter each, with a live preview),
+  a Chapter Shelf ZIP, or images go through the same pipeline.
+- Starting again after a pause reuses chapters already loaded in this
+  tab, so changing a setting does not download them again.
+- Kindle image ZIP now follows the grayscale setting (it used to be
+  always in color), and wide images keep their own landscape page by
+  default. Choose Fit on a portrait page for the 2.x behaviour.
+- EPUBs and Kindle ZIPs saved by 2.x are not recognised by Skip in 3.0
+  because the settings that shape a page changed. PDF and image ZIP skip
+  records carry over.
+
+UPDATE FROM 3.0 OR 2.x
+Close Chapter Shelf tabs. Back up the unpacked extension folder. Replace
+its contents with everything inside the new extension folder, including
+chapters.js, fonts and pdfjs. Keep the existing folder path. Open
+chrome://extensions, click Reload and check for version 3.1.1.
+
+FIRST INSTALL
+Extract the ZIP. In chrome://extensions enable Developer mode, choose Load
+unpacked and select the extension folder containing manifest.json.
+
+QUICK START
+1. Open a chapter in Chrome, then click the Chapter Shelf toolbar button.
+   Chapter Shelf opens with the link filled in. Clicking the button again
+   on another page reuses the same tab and puts in the new link.
+2. Click Load Chapter List and grant access if you trust the reader.
+   Tick the chapters you want or enter a range and click Apply.
+   You can also use First and Last when available.
+3. Pages: pick the Kindle screen closest to your device. Choose how
+   landscape pages are handled and the reading direction (Right to left
+   for manga).
+4. Book: Kindle EPUB is the default. Choose One book per chapter or All
+   chapters in one book, the title and the language.
+5. Click Make EPUB and grant the requested access if you trust the
+   reader. Leave both tabs open and complete any website verification in
+   the reader tab. Start with one chapter and check it before doing more.
+The latest chapter's first pages appear under the log as a quick check.
+Click Stop to pause. Start again to skip saved chapters.
+
+Example
+https://daomeoden.net/doc-truyen-tranh/lan-nay-toi-se-tro-thanh-gia-chu-2359/chuong-1-98565-0
+
+For chapters 1 through 3, paste the example and click Load Chapter List.
+Type 1-3 in the range box, click Apply, then Make EPUB.
+
+ANY OTHER READER (AUTO MODE)
+Paste an HTTPS chapter page. The picker opens selected URLs directly.
+For a manual range, paste the first chapter and use whole numbers.
+If the URL lacks a number, enter the starting number yourself.
+Auto mode looks
+for numbered image labels, then groups of reader images in document order.
+It scrolls to load images. In manual mode it follows same-origin next links and matching
+chapter links. When it cannot identify the next link it stops. Paste the
+next chapter URL and continue. Previously saved chapters may be reopened
+to find the next link, but their saved files can be skipped.
+
+Open Reader detection for unusual sites. Optionally enter CSS selectors
+for the page images and next link. Examples:
+  .reader img
+  a[rel="next"]
+For the linked Daomeoden layout, a more specific image selector is:
+  img[alt*=" - Trang "]
+Use selectors that match the actual page. Hidden or missing images,
+promotional content or nonstandard layouts can affect the output. Check
+the saved ZIP. No custom scripts are needed. Sites that use canvas tiles,
+protected images, virtualized pages, blob-only URLs, embedded frames or
+button-only navigation may not work. The extension supports JPEG, PNG and
+WebP. Only save material you have permission to download.
+
+SPECIALIZED READERS
+Hinettruyen accepts a series or chapter link. NetTruyenUS accepts a chapter
+link. Daomeoden accepts a series or chapter link and uses Load Chapter
+List. Each chapter opens briefly in a background tab; its images are
+fetched up to three at a time with three tries each. Two different
+chapters with the same number show their ID, and their files include it.
+
+SAVE AS
+  Kindle EPUB (default)  Fixed-layout EPUB 3, one full-screen JPEG per
+      page, for Send to Kindle. One per chapter in the series folder, or
+      one book in Downloads / Chapter Shelf / Books.
+  Kindle image ZIP   Each page is a JPG at the Kindle screen size, named
+      001.jpg, 002.jpg ... Saved as "Chapter 0001_Kindle.zip".
+  PDF, PDF + image ZIP, Original images (ZIP)   As in 2.x. The landscape
+      and direction settings do not apply to these.
+1272x1696 is the Colorsoft size. Check your device's resolution and pick
+the closest.
+
+LONG STRIPS
+Keep panels together prioritizes gaps and scales down tall artwork.
+Larger text allows more splits. One image per page preserves source file
+boundaries. All layouts can still show breaks when the source artwork
+spans multiple images.
+
+FILES ON THIS COMPUTER
+Choose Files on this computer at the top, then one of:
+  PDFs     Each PDF is one chapter. The preview shows the first file with
+           the current settings; Next Wide Page jumps between landscape
+           pages. Save as Kindle EPUB or Kindle image ZIP. Saved in
+           Downloads / Chapter Shelf / EPUB, or as one book in Books.
+  ZIP      One Chapter Shelf ZIP, rebuilt in any Save as format.
+  Images   JPEG, PNG or WebP, ordered by filename with numbers in order,
+           so 2.jpg comes before 10.jpg. Saved in Chapter Shelf / Rebuilt.
+No website access is needed. To combine many old ZIPs, see the optional
+OfflineConverter folder and its README.
+
+Landscape pages
+  Keep landscape upright (default)  The page keeps its orientation. On a
+      portrait Kindle it appears smaller, or rotate the Kindle sideways.
+  Fit upright on a portrait page    Same upright art, padded with white
+      above and below to a full portrait page.
+  Rotate clockwise / counterclockwise  Turns the image 90 degrees so it
+      fills a portrait screen. Turn the Kindle to read it.
+  Split spread into two pages       Cuts at the center. Left half first
+      for Left to right, right half first for Right to left.
+Portrait pages are never rotated or split. Tick Detect wide artwork
+inside white margins when a PDF spread is printed on a portrait page.
+Grayscale makes smaller files for black and white Kindles.
+
+ACCESS AND PRIVACY
+The manifest declares optional HTTPS host access so that new sites can be
+chosen without editing the extension. It requests access when loading a list or starting an export for the
+selected reader, not all websites. Hinettruyen also requests its www host.
+NetTruyenUS requests its image host api.khotruyen.site. A Daomeoden chapter list
+requests daomeoden.net and *.imggo.net. Chrome remembers
+grants until revoked. Review permissions in Chrome's extension settings.
+Clicking the toolbar icon grants temporary activeTab access to prefill the
+current HTTPS URL. Use it on reader tabs only.
+
+Auto mode and Hinettruyen request Chrome pageCapture. This permission can
+capture an entire tab. The extension uses it on its own reader tab after
+checking the URL. It processes the temporary snapshot locally, keeping
+matched images. No archive HTML or browser credentials are exported.
+NetTruyenUS and Daomeoden request images directly, without cookies,
+only from their image hosts. Downloads permission saves files
+and checks completion. Local storage records completion IDs. The extension
+does not upload files to a conversion service or solve access challenges.
+
+Send to Kindle
+Open https://www.amazon.com/sendtokindle in your browser, sign in, and
+upload the EPUB from Downloads / Chapter Shelf. Alternatively use
+the Send to Kindle app or email the file to your Kindle address. Amazon
+converts it, then it appears in your library. Chapter Shelf never uploads
+anything itself; conversion happens entirely on this computer.
+
+Limits: each page becomes a JPEG image in a fixed-layout book, so text
+cannot be resized or searched. Password-protected PDFs are unsupported.
+Books above 200 MB are refused; choose fewer chapters or a smaller screen. Results have
+been validated with EPUBCheck but not tested on a physical Kindle.
+
+PDF rendering uses Mozilla PDF.js, bundled in extension/pdfjs under the
+Apache 2.0 license (see extension/pdfjs/LICENSE).
+
+FONTS
+Hanken Grotesk (Google Fonts) is included under the SIL Open Font License;
+see extension/fonts/OFL-HankenGrotesk.txt.

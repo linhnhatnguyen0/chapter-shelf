@@ -1,0 +1,16 @@
+# Desktop tests
+
+End-to-end tests for the desktop app. Every website is replaced by a local HTTPS
+mock server (`_mocks_desktop.py`), and the tests stop before doing anything if
+that mapping is not active.
+
+- `test-desktop311.py`: 53 checks in English (local files, NetTruyenUS, any
+  reader, Daomeoden, Hinettruyen and any-reader chapter lists, PDFs, the Edge window).
+- `test-desktop-vi.py`: 24 checks of the Vietnamese interface, including that no
+  English text is left untranslated.
+
+They were written in the original workspace and still use its paths: they run
+from the folder above `outputs/` and expect `work/venv` (Python with Playwright
+and Pillow), a self-signed certificate in `work/certs22/` (not committed) and a
+sample PDF at `work/epub30/Mixed.pdf`. Set `SHELF_TEST_EXE` to the path of a
+built `Chapter Shelf.exe` to test a packaged build.

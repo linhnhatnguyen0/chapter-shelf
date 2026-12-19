@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark">
+<title>Chapter Shelf</title><link rel="stylesheet" href="ui.css"></head>
+<body>
+<header class="nav"><div class="nav__inner"><span class="nav__brand">Chapter Shelf</span></div></header>
+
+<main class="page">
+  <div class="page-head">
+    <h1>Make a Kindle book</h1>
+    <p>Paste a chapter link or choose files, set up the pages and the book, then start. Everything is processed on this computer.</p>
+  </div>
+
+  <div class="layout">
+    <fieldset id="settings" class="stack">
+      <section class="panel" aria-labelledby="h-source">
+        <h2 class="panel__title" id="h-source">Source</h2>
+        <div class="segmented" role="radiogroup" aria-label="Source">
+          <label><input type="radio" name="source" id="srcWeb" value="web" checked><span>Website</span></label>
+          <label><input type="radio" name="source" id="srcFiles" value="files"><span>Files on this computer</span></label>
+        </div>
+        <div id="webSource" class="stack" style="gap:var(--space-2)">
+          <label class="field"><span class="field__label">Chapter or series URL</span>
+            <input class="control" type="url" id="link" placeholder="https://reader.example/series/chapter-1" autocomplete="off"></label>
+          <p class="hint" id="access">Access is requested for the reader site when you start.</p>
+        </div>
+        <div id="fileSource" class="stack" style="gap:var(--space-2)" hidden>
+          <label class="field"><span class="field__label">PDFs, one Chapter Shelf ZIP, or images</span>
+            <input class="control" type="file" id="local" multiple accept=".pdf,application/pdf,.zip,image/jpeg,image/png,image/webp"></label>
+          <p class="hint" id="fileHint">Each PDF is one chapter. Images are ordered by filename with numbers in order, so 2 comes before 10.</p>
+        </div>
+      </section>
+
+      <section class="panel" id="chapters" aria-labelledby="h-chapters">
+        <h2 class="panel__title" id="h-chapters">Chapters</h2>
+        <div id="rangeBox" class="stack" style="gap:var(--space-4)">
+          <div class="grid-2">
+            <label class="field"><span class="field__label">First chapter</span><input class="control" id="first" type="number" min="0" max="99999" value="1"></label>
+            <label class="field"><span class="field__label">Last chapter</span><input class="control" id="last" type="number" min="0" max="99999" value="1"></label>
+          </div>
+
+        </div>
+        <div id="pickerBox" class="stack" style="gap:var(--space-4)" hidden>
+          <div class="actions">
+            <button class="btn btn--secondary" type="button" id="scan">Load Chapter List</button><button type="button" class="btn btn--secondary" id="manual" hidden>Use First and Last</button>
+            <span class="hint" id="pickerHint">Reads the series page in a background tab.</span>
+          </div>
+          <div id="books"></div>
+        </div>
+                <details class="disclosure" id="advanced"><summary>Reader detection</summary>
+            <p class="hint">Leave blank for automatic detection. For an unusual layout, enter CSS selectors for the page images and the next chapter link.</p>
+            <div class="grid-2">
+              <label class="field"><span class="field__label">Page images</span><input class="control mono" id="pagesSelector" placeholder=".reader img"></label>
+              <label class="field"><span class="field__label">Next link</span><input class="control mono" id="nextSelector" placeholder="a[rel=next]"></label>
+            </div>
+          </details>
+      </section>
+
+      <section class="panel" aria-labelledby="h-pages">
+        <h2 class="panel__title" id="h-pages">Pages</h2>
+        <div class="grid-2">
+          <label class="field"><span class="field__label">Kindle screen</span><select class="control" id="size">
+            <option>1072x1448</option><option selected>1080x1440</option><option>1236x1648</option><option>1264x1680</option><option>1272x1696</option><option>1440x1920</option><option>1860x2480</option></select></label>
+          <label class="field"><span class="field__label">Long strips</span><select class="control" id="layout">
+            <option value="panels">Keep panels together</option><option value="classic">Larger text, more breaks</option><option value="original">One image per page</option></select></label>
+        </div>
+        <div class="grid-2">
+          <label class="field"><span class="field__label">Landscape pages</span><select class="control" id="wide">
+            <option value="keep">Keep landscape upright</option><option value="fit">Fit on a portrait page</option><option value="cw">Rotate clockwise</option><option value="ccw">Rotate counterclockwise</option><option value="split">Split into two pages</option></select></label>
+          <label class="field"><span class="field__label">Reading direction</span><select class="control" id="direction">
+            <option value="ltr">Left to right</option><option value="rtl">Right to left (manga)</option></select></label>
+        </div>
+        <p class="hint" id="hint"></p>
+        <div class="checks">
+          <label class="check"><input type="checkbox" id="gray">Convert to grayscale</label>
+          <label class="check"><input type="checkbox" id="trim">Detect wide artwork inside white margins (PDF pages)</label>
+        </div>
+        <div id="previewBox" class="stack" style="gap:var(--space-3)" hidden>
+          <div id="stage">No preview</div>
+          <p class="meta" id="caption"></p>
+          <div class="actions" style="align-items:end">
+            <label class="field" style="flex:1 1 140px"><span class="field__label">Preview PDF page</span><input class="control" id="page" type="number" min="1" value="1"></label>
+            <button class="btn btn--secondary" type="button" id="widePage">Next Wide Page</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="h-book">
+        <h2 class="panel__title" id="h-book">Book</h2>
+        <div class="grid-2">
+          <label class="field"><span class="field__label">Save as</span><select class="control" id="format">
+            <option value="epub">Kindle EPUB</option><option value="kindle">Kindle image ZIP</option><option value="pdf">PDF</option><option value="both">PDF + image ZIP</option><option value="zip">Original images (ZIP)</option></select></label>
+          <label class="field"><span class="field__label">Chapters</span><select class="control" id="bookMode">
+            <option value="chapter">One book per chapter</option><option value="one">All chapters in one book</option></select></label>
+        </div>
+        <div class="grid-2">
+          <label class="field"><span class="field__label">Book title</span><input class="control" type="text" id="title" autocomplete="off"></label>
+          <label class="field"><span class="field__label">Language</span><select class="control" id="lang">
+            <option value="vi">Vietnamese</option><option value="en">English</option><option value="ja">Japanese</option><option value="ko">Korean</option><option value="zh">Chinese</option><option value="fr">French</option><option value="und">Other / unspecified</option></select></label>
+        </div>
+        <label class="check"><input id="skip" type="checkbox" checked>Skip anything already saved with these settings</label>
+      </section>
+    </fieldset>
+
+    <aside class="side">
+      <section class="panel">
+        <div class="actions">
+          <button class="btn btn--primary btn--grow" type="button" id="start">Make EPUB</button>
+          <button class="btn btn--secondary" type="button" disabled id="stop">Stop</button>
+        </div>
+        <strong class="status" id="status" role="status">Ready</strong>
+        <progress value="0" max="1" id="progress"></progress>
+        <pre class="log" id="log"></pre>
+        <button class="btn btn--secondary btn--block" type="button" hidden id="reader">Show Reader Tab</button>
+        <div id="latestBox" hidden>
+          <p class="field__label">Latest chapter</p>
+          <div id="latest"></div>
+        </div>
+        <p class="hint" id="where">Keep this tab open. If a site asks for verification, complete it in the reader tab. Files go to Downloads / Chapter Shelf.</p>
+      </section>
+    </aside>
+  </div>
+</main>
+<script src="files.js"></script><script src="output.js"></script><script src="generic.js"></script><script src="reader.js"></script><script src="dao.js"></script><script src="chapters.js"></script><script src="pdf.js"></script><script src="main.js"></script></body></html>

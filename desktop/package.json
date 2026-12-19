@@ -1,0 +1,59 @@
+{
+  "name": "chapter-shelf-desktop",
+  "productName": "Chapter Shelf",
+  "version": "0.4.0",
+  "description": "Chapter Shelf 3.1.1 as a Windows desktop app; reader pages open in an app-owned Microsoft Edge window (proof of concept).",
+  "main": "src/main.js",
+  "private": true,
+  "scripts": {
+    "sync-ui": "node scripts/sync-ui.js",
+    "prestart": "node scripts/sync-ui.js",
+    "start": "electron .",
+    "predist": "node scripts/sync-ui.js",
+    "dist": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "author": "Chapter Shelf",
+  "build": {
+    "appId": "local.chaptershelf.desktop",
+    "productName": "Chapter Shelf",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**",
+      "ui/**",
+      "package.json"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Chapter-Shelf-Setup-${version}.${ext}",
+      "shortcutName": "Chapter Shelf"
+    },
+    "portable": {
+      "artifactName": "Chapter-Shelf-Portable-${version}.${ext}"
+    }
+  }
+}
