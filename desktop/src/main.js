@@ -145,11 +145,14 @@ async function serve(request) {
   try {
     let body = await fsp.readFile(file);
     const ext = path.extname(file).toLowerCase();
-    // Every extension page gets the chrome shim before its own scripts, and the
-    // Vietnamese interface (i18n-vi.js; CHAPTER_SHELF_LANG=en|vi forces a language).
+    // Every extension page gets the chrome shim before its own scripts. The flags at
+    // the top of <head> run before the extension's i18n-vi.js: SHELF_DESKTOP picks the
+    // app wording, CHAPTER_SHELF_LANG=en|vi forces a language (tests).
     if (ext === ".html" && base === UI) {
-      const force = /^(en|vi)$/.test(process.env.CHAPTER_SHELF_LANG || "") ? `<script>window.SHELF_LANG_FORCE="${process.env.CHAPTER_SHELF_LANG}"</script>` : "";
-      body = body.toString("utf8").replace("</head>", force + '<script src="desktop/i18n-vi.js"></script><script src="desktop/chrome-shim.js"></script></head>');
+      const force = /^(en|vi)$/.test(process.env.CHAPTER_SHELF_LANG || "") ? `window.SHELF_LANG_FORCE="${process.env.CHAPTER_SHELF_LANG}";` : "";
+      body = body.toString("utf8")
+        .replace("<head>", `<head><script>window.SHELF_DESKTOP=true;${force}</script>`)
+        .replace("</head>", '<script src="desktop/chrome-shim.js"></script></head>');
     }
     return new Response(body, { headers: { "content-type": TYPES[ext] || "application/octet-stream", "cache-control": "no-store" } });
   } catch { return new Response("Not found", { status: 404 }); }

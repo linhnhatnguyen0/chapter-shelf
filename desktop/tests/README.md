@@ -8,6 +8,8 @@ that mapping is not active.
   reader, Daomeoden, Hinettruyen and any-reader chapter lists, PDFs, the Edge window).
 - `test-desktop-vi.py`: 24 checks of the Vietnamese interface, including that no
   English text is left untranslated.
+- `test-ext-vi.py`: 31 checks of the Chrome extension in Vietnamese (headless
+  Chromium with the unpacked extension, same mock sites), then the English switch.
 
 They were written in the original workspace and still use its paths: they run
 from the folder above `outputs/` and expect `work/venv` (Python with Playwright

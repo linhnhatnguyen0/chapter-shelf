@@ -1,7 +1,7 @@
 # Chapter Shelf Desktop (proof of concept)
 
-Chapter Shelf 3.1.1 as a Windows app, built with Electron. Reader pages open in
-Microsoft Edge, which the app starts with its own profile. It runs the same one-page pipeline as the 3.1.1 extension: a chapter or
+Chapter Shelf 3.2.0 as a Windows app, built with Electron. Reader pages open in
+Microsoft Edge, which the app starts with its own profile. It runs the same one-page pipeline as the 3.2.0 extension: a chapter or
 series link (or PDFs, a Chapter Shelf ZIP, or images) becomes Kindle pages and
 then an EPUB, a Kindle image ZIP or a PDF, per chapter or as one book.
 It has no ML features yet.
@@ -106,13 +106,16 @@ pieces of wording ("Show Reader", and the verification hint) when the page loads
 
 ## Vietnamese interface
 
-`src/renderer/i18n-vi.js` translates what the extension pages show (text, buttons,
-hints, status and log lines, and placeholder, title, aria-label and alt attributes)
-while the copied pages stay in English. Fixed text is looked up in a table; messages
+The translation comes from the extension: `extension/i18n-vi.js` (copied into `ui/`
+with the other pages) translates what the pages show (text, buttons, hints, status
+and log lines, and placeholder, title, aria-label and alt attributes) and adds the
+language switch. The app sets `window.SHELF_DESKTOP` before it runs, so the few
+sentences that differ use the Edge wording. Fixed text is looked up in a table; messages
 built at run time, such as "Done · 3 saved, 0 skipped", are matched by patterns,
 and messages joined with " · " are translated part by part. File names and the
 contents of the books are not translated. Text with no translation stays in English
-and is listed in `window.__shelfMisses`, which `tests/test-desktop-vi.py` checks.
+and is listed in `window.__shelfMisses`, which `tests/test-desktop-vi.py` and
+`tests/test-ext-vi.py` check.
 After syncing a new extension version, run that test to find new messages.
 `CHAPTER_SHELF_LANG=en` or `vi` forces a language (the English test uses it).
 

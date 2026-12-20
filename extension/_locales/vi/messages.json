@@ -1,0 +1,4 @@
+{
+  "description": { "message": "Biến link chương truyện, file PDF hoặc ảnh thành sách Kindle EPUB trong một lần chạy. Cũng lưu được PDF và ZIP ảnh." },
+  "actionTitle": { "message": "Mở Chapter Shelf" }
+}

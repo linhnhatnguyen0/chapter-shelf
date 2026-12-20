@@ -1,15 +1,41 @@
 "use strict";
-// Vietnamese interface for the Chapter Shelf pages.
-// The extension pages in ui/ stay in English (they are copied unchanged from the
-// extension). This script translates what they show: page text, button labels,
-// hints, status and log lines, and the placeholder/title/aria-label/alt attributes.
-// It only changes what is displayed; file names and EPUB contents are unchanged.
+// Vietnamese interface for the Chapter Shelf pages (extension and desktop app).
+// The pages are written in English. This script translates what they show: page
+// text, button labels, hints, status and log lines, and the placeholder/title/
+// aria-label/alt attributes. It only changes what is displayed; file names and
+// EPUB contents are unchanged.
 //
 // Language: localStorage "shelf.lang" ("vi" by default, or "en"); the header switch
-// sets it. CHAPTER_SHELF_LANG (tests) is passed in as window.SHELF_LANG_FORCE.
+// sets it. The desktop app sets window.SHELF_DESKTOP (its Edge wording) and, for
+// tests, window.SHELF_LANG_FORCE.
 (() => {
   const lang = window.SHELF_LANG_FORCE || localStorage.getItem("shelf.lang") || "vi";
+  const desktop = window.SHELF_DESKTOP === true;
   document.documentElement.lang = lang;
+
+  // Header switch between Tiếng Việt and English. It reloads the page, so not during a run.
+  addEventListener("DOMContentLoaded", () => {
+    const inner = document.querySelector(".nav__inner");
+    if (!inner) return;
+    let nav = inner.querySelector(".nav__links");
+    if (!nav) { nav = document.createElement("nav"); nav.className = "nav__links"; nav.setAttribute("aria-label", "App"); inner.append(nav); }
+    const vi = lang === "vi", link = document.createElement("a");
+    link.className = "nav__link"; link.href = "#"; link.id = "langToggle"; link.lang = vi ? "en" : "vi";
+    link.textContent = vi ? "English" : "Tiếng Việt";
+    link.title = vi ? "Switch to English" : "Chuyển sang tiếng Việt";
+    link.dataset.noTranslate = "";
+    link.addEventListener("click", e => {
+      e.preventDefault();
+      if (document.getElementById("settings")?.disabled) {
+        const status = document.getElementById("status");
+        if (status) status.textContent = "A run is in progress. Stop it or wait for it to finish.";
+        return;
+      }
+      localStorage.setItem("shelf.lang", vi ? "en" : "vi");
+      location.reload();
+    });
+    nav.append(link);
+  });
   if (lang !== "vi") return;
 
   const EXACT = new Map(Object.entries({
@@ -32,7 +58,9 @@
     "This is not a link Chapter Shelf can read. Paste an HTTPS chapter link.": "Chapter Shelf không đọc được link này. Hãy dán link chương HTTPS.",
     "Daomeoden · daomeoden.net and its imggo.net image servers": "Daomeoden · daomeoden.net và máy chủ ảnh imggo.net",
     "NetTruyenUS · nettruyenus.monster and api.khotruyen.site": "NetTruyenUS · nettruyenus.monster và api.khotruyen.site",
-    "Hinettruyen · Chrome page capture for the reader tab. Images stay local.": "Hinettruyen · Lưu trang từ tab đọc trong Edge. Ảnh chỉ nằm trên máy này.",
+    "Hinettruyen · Chrome page capture for the reader tab. Images stay local.": desktop
+      ? "Hinettruyen · Lưu trang từ tab đọc trong Edge. Ảnh chỉ nằm trên máy này."
+      : "Hinettruyen · Chrome lưu lại trang của tab đọc. Ảnh chỉ nằm trên máy này.",
     "Any reader": "Trang đọc bất kỳ",
     "Load a list or follow next links from this chapter.": "Tải danh sách, hoặc đi theo link chương sau từ chương này.",
     "PDFs, one Chapter Shelf ZIP, or images": "PDF, một file ZIP của Chapter Shelf, hoặc ảnh",
@@ -140,6 +168,8 @@
     "Waiting for Hinettruyen. Check the series tab for verification.": "Đang chờ Hinettruyen. Hãy kiểm tra bước xác minh trong tab bộ truyện.",
     "Hinettruyen did not finish loading. Click Browser, open the series tab in the Edge window, check verification and retry Load Chapter List.":
       "Hinettruyen chưa tải xong. Bấm Trình duyệt, mở tab bộ truyện trong cửa sổ Edge, kiểm tra bước xác minh rồi bấm lại Tải danh sách chương.",
+    "Hinettruyen did not finish loading. Open the series in Chrome, check verification and retry Load Chapter List.":
+      "Hinettruyen chưa tải xong. Mở bộ truyện trong Chrome, kiểm tra bước xác minh rồi bấm lại Tải danh sách chương.",
     "Could not read the chapter page.": "Không đọc được trang chương.",
     "Start again to resume. Saved files are skipped and loaded chapters are reused.": "Bấm bắt đầu lại để tiếp tục. File đã lưu sẽ được bỏ qua và chương đã tải được dùng lại.",
     "Site access declined. Nothing was downloaded.": "Quyền truy cập trang bị từ chối. Không có gì được tải.",
@@ -270,6 +300,7 @@
 
   const made = new Set(), misses = new Set();
   window.__shelfMisses = misses;            // read by the tests: English text that has no translation
+  window.__shelfT = s => t(s);              // used by the tests to check message strings
   function segment(s) {
     if (EXACT.has(s)) return EXACT.get(s);
     for (const [rx, fn] of RULES) { const m = s.match(rx); if (m) return fn(...m); }

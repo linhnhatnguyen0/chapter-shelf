@@ -48,15 +48,7 @@ addEventListener("DOMContentLoaded", () => {
     if (!/^https:\/\//.test(url)) throw Error("Open a chapter or series page in Edge first.");
     location.hash = "#" + encodeURIComponent(url);
   });
-  // Language switch. i18n-vi.js has already set <html lang> from the saved choice.
-  const vi = document.documentElement.lang === "vi";
-  const langLink = item("langToggle", vi ? "English" : "Tiếng Việt", vi ? "Switch to English" : "Chuyển sang tiếng Việt", () => {
-    if (document.getElementById("settings")?.disabled) throw Error("A run is in progress. Stop it or wait for it to finish.");
-    localStorage.setItem("shelf.lang", vi ? "en" : "vi");
-    location.reload();
-  });
-  langLink.lang = vi ? "en" : "vi";
-  langLink.dataset.noTranslate = "";
+  // The language switch is added after these by the extension's i18n-vi.js.
   // Desktop wording: reader pages open in the app's Edge window, not a Chrome tab.
   const reader = document.getElementById("reader");
   if (reader) reader.textContent = "Show Reader";
