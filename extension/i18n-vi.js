@@ -160,6 +160,7 @@
     "Already saved": "Đã lưu từ trước",
     "This book is already saved": "Cuốn sách này đã được lưu từ trước",
     "Reading the chapter list": "Đang đọc danh sách chương",
+    "Check the series tab for verification.": "Kiểm tra thẻ truyện để xác minh.",
     "No chapters found.": "Không tìm thấy chương nào.",
     "No new list found. Your selection is unchanged.": "Không tìm thấy danh sách mới. Lựa chọn của bạn giữ nguyên.",
     "No list found. Use First and Last chapter.": "Không tìm thấy danh sách. Hãy dùng chương đầu và cuối.",

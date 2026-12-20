@@ -74,21 +74,32 @@ function hiSeriesRows(expected,previousCount){
   }
   return {links:links.map(url=>({url})),title:document.querySelector("h1")?.innerText};
 }
-async function scanReaderPage(url,signal,hi=false){
+// Ignore the first/latest shortcuts while the actual list is still loading.
+// TruyenQQ only styles the first 100 links with .chapter-name.
+function numberedSeriesRows(){
+  const selector=location.hostname==="truyenvn.my"?".wp-manga-chapter a[href]":'a[href*="/chapter-"]';
+  const links=Array.from(document.querySelectorAll(selector))
+    .filter(a=>/chapter\s/i.test(a.textContent))
+    .map(a=>({url:a.href}));
+  if(!links.length)return null;
+  return {links,title:document.querySelector("h1")?.innerText};
+}
+async function scanReaderPage(url,signal,snapshot=chapterSnapshot){
+  const hi=snapshot===hiSeriesRows,special=snapshot!==chapterSnapshot;
   signal.throwIfAborted();
   const tab=await chrome.tabs.create({url,active:false});
   let previous,own=true,expanded=0;
   try{
-    for(let i=0;i<(hi?120:32);i++){
+    for(let i=0;i<(special?120:32);i++){
       await wait(400);signal.throwIfAborted();
       const t=await chrome.tabs.get(tab.id);
       if(t.pendingUrl||t.status!=="complete")continue;
-      if(hi&&t.url&&new URL(t.url).origin===new URL(url).origin&&new URL(t.url).pathname===new URL(url).pathname){
-        if(i===12)report("Waiting for Hinettruyen. Check the series tab for verification.");
+      if(special&&t.url&&normalized(t.url).split("?")[0]===normalized(url).split("?")[0]){
+        if(i===12)report(hi?"Waiting for Hinettruyen. Check the series tab for verification.":"Check the series tab for verification.");
       }else if(!t.url||normalized(t.url)!==normalized(url)){own=false;break}
-      const script=hi?{func:hiSeriesRows,args:[url,expanded]}:{func:chapterSnapshot};
+      const script={func:snapshot,args:hi?[url,expanded]:[]};
       const [data]=await chrome.scripting.executeScript({target:{tabId:tab.id},...script}).catch(e=>{
-        if(!hi)throw e;
+        if(!special)throw e;
         return [];
       });
       const result=data?.result;
@@ -129,7 +140,28 @@ function seriesCandidate(page,start){
   }
   return result;
 }
+async function discoverNumberedSeries(site,start,signal){
+  const path=start.pathname.replace(/\/$/,"");
+  const page=await scanReaderPage(site.series,signal,numberedSeriesRows);
+  const chapters=new Map();
+  for(const {url} of page.links){
+    const u=new URL(url),entry=numberedSeries(u);
+    if(u.username||u.password||entry?.series!==site.series||!entry.number)continue;
+    const n=entry.number;
+    if(!chapters.has(n)||u.pathname.replace(/\/$/,"")===path){
+      chapters.set(n,{n,url:u.origin+u.pathname});
+    }
+  }
+  const title=page.title?.trim()||site.series.split("/").pop();
+  const list=[...chapters.values()].sort((a,b)=>a.n-b.n);
+  if(!list.length)throw Error("Could not read the chapter page.");
+  const direct=new Set(),current=chapters.get(numberedSeries(start).number);
+  if(current)direct.add(current.url);
+  return {title,list,direct};
+}
+
 async function discoverChapters(site,link,signal){
+  if(site.series)return discoverNumberedSeries(site,new URL(link),signal);
   const start=new URL(link),direct=new Set(),auto=site.key==="auto";
   const titleId=start.searchParams.get("title_no");
   const parent=start.pathname.slice(0,start.pathname.lastIndexOf("/")+1);
@@ -170,7 +202,7 @@ async function discoverChapters(site,link,signal){
       }
     }
     if(!list.length&&series){
-      const page=await scanReaderPage(series,signal,site.key==="hi");
+      const page=await scanReaderPage(series,signal,site.key==="hi"?hiSeriesRows:chapterSnapshot);
       title=page.title?.trim()||title;
       list=collect(page.links);
     }

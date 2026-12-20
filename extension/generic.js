@@ -10,8 +10,19 @@ function chapterNumber(value){
   }
   return null;
 }
+// Both sites use chapter-12-5 for 12.5. TruyenVN also lists dotted aliases.
+function numberedSeries(u){
+  const pattern=u.hostname==="truyenvn.my"?/^([/]truyen-tranh[/][\w-]+)(?:\/chapter-(\d+(?:[.-]\d+)?))?\/?$/i:
+    u.hostname==="truyenqq.com.vn"?/^(\/[\w-]+)(?:\/chapter-(\d+(?:[.-]\d+)?))?\/?$/i:null;
+  const match=pattern?.exec(u.pathname);
+  if(match)return {series:u.origin+match[1],number:match[2]?.replace("-",".")};
+}
 function genericSite(u){
   u.hash="";
+  const known=numberedSeries(u);
+  if(known)return {key:"auto",slug:u.hostname+"/Series-"+known.series.split("/").pop(),
+    series:known.series,chapter:Number(known.number??1),numbered:!!known.number,
+    requiresList:!known.number||known.number.includes("."),url:u.href,origins:[u.origin+"/*"]};
   const parts=u.pathname.split("/").filter(Boolean);
   const segment=parts.at(-1)||"";
   const label=segment.replace(/(?:^|[-_])(?:chapter|chuong|chap|ch|episode|ep|c)[-_ ]*\d+.*$/i,"");

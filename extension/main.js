@@ -68,6 +68,7 @@ function refresh(){
     :k?.key==="dao"?"Daomeoden · daomeoden.net and its imggo.net image servers"
     :k?.key==="net"?"NetTruyenUS · nettruyenus.monster and api.khotruyen.site"
     :k?.key==="hi"?"Hinettruyen · Chrome page capture for the reader tab. Images stay local."
+    :k?.series&&k.requiresList?new URL(k.series).hostname+" · Load Chapter List"
     :k?"Any reader · "+new URL($("link").value.trim()).hostname+" · Load a list or follow next links from this chapter."
     :"Site access is requested when you load a list or start.";
   $("fileHint").textContent=fk==="mixed"?"Choose PDFs only, one Chapter Shelf ZIP, or images only."

@@ -1,3 +1,9 @@
+# Chapter Shelf 3.2.1 chapter lists
+
+The installed extension returned 150 distinct chapters for Kagurabachi on TruyenVN and 1,246 for One Piece on TruyenQQ. These counts reflect the live lists when tested.
+
+Run `node tests/chapter-lists.cjs` with Playwright and Chrome installed. The test opens the picker with simulated Chrome extension APIs and delayed chapter lists. It checks sorting, duplicate decimal links, gaps and direct chapter selection.
+
 # Chapter Shelf 3.1.1 Hinettruyen checks
 
 The integrated browser showed 380 chapter rows for Cậu Bé Của Thần Chết after expanding the chapter list, including 21 fractional entries. Đồ Đệ Của Ta Đều Là Đại Phản Phái showed 617 rows. These are counts from the live pages at the time of inspection.
