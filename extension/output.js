@@ -36,9 +36,9 @@ function outputJobs(keyBase,o){
   return FORMATS[o.format].map(kind=>({kind,key:keyBase+{
     pdf:"|pdf12|"+o.layout+"|"+o.size+"|"+o.color,
     zip:"|zip",
-    kindle:"|kindle3|"+pageKey(o),
-    epub:"|epub3|"+pageKey(o)+"|"+o.lang,
-    azw3:"|azw32|"+pageKey(o)+"|"+o.lang
+    kindle:"|kindle4|"+pageKey(o),
+    epub:"|epub4|"+pageKey(o)+"|"+o.lang,
+    azw3:"|azw33|"+pageKey(o)+"|"+o.lang
   }[kind]}));
 }
 async function pendingJobs(keyBase,o,skip){

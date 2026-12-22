@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Chapter Shelf",
   "description": "__MSG_description__",
-  "version": "3.3.0",
+  "version": "3.3.1",
   "default_locale": "en",
   "permissions": [
     "scripting",

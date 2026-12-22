@@ -96,8 +96,36 @@ async function analyze(file,w,rows,signal){
     }
   }finally{bitmap.close()}
 }
+// Content about twice the screen height or more would shrink to half size on one
+// page, so it is cut into screen-sized pieces: two halves, or more when taller.
+// Returns [start,end] row ranges. Each cut moves to the quietest rows near the
+// even split; when none is quiet, the pieces overlap so no line of text is lost.
+const TALL=1.8;
+function tallCuts(rows,w,target){
+  const n=rows.length,height=n/target;
+  if(height<TALL)return [[0,n]];
+  const count=Math.max(2,Math.ceil(height-.25)),radius=Math.max(1,Math.round(w*.009));
+  const reach=Math.round(target*.14),overlap=Math.round(target*.05),out=[];
+  let start=0;
+  for(let i=1;i<count;i++){
+    const ideal=Math.round(n*i/count);
+    let at=ideal,best=Infinity,detail=0;
+    for(let y=ideal-reach;y<=ideal+reach;y+=2){
+      let cost=0;
+      for(let k=y-radius;k<=y+radius;k++)cost+=(rows[k]?.cost||0)/(2*radius+1);
+      const score=cost+.1*Math.abs(y-ideal)/reach;
+      if(score<best){best=score;at=y;detail=cost}
+    }
+    const extra=detail>.15?overlap:0;
+    out.push([start,Math.min(n,at+extra)]);
+    start=Math.max(0,at-extra);
+  }
+  out.push([start,n]);
+  return out;
+}
+const cutTall=(pages,w,target)=>pages.flatMap(rows=>tallCuts(rows,w,target).map(([a,b])=>rows.slice(a,b)));
 function layout(raw,w,target,mode){
-  if(mode==="original")return [raw];
+  if(mode==="original")return cutTall([raw],w,target);
   const panels=mode==="panels";
   const rows=[],pad=Math.max(1,Math.round(.048*w));
   for(let i=0;i<raw.length;){
@@ -152,7 +180,7 @@ function layout(raw,w,target,mode){
     }
     pages.push(rows.slice(a,b));
   }
-  return pages.reverse();
+  return cutTall(pages.reverse(),w,target);
 }
 // A drawing surface: a page canvas where there is a document, else an OffscreenCanvas.
 function surface(w,h){

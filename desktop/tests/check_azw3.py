@@ -78,7 +78,7 @@ def read(path):
     for k in (cover, thumb): Image.open(io.BytesIO(recs[first+k])).load()
     toc = [(labels(v[3][0]), v[6][0]) for _, v in ncx]
     for (_, v) in ncx: assert v[1][0] == int(chunk[v[6][0]][0])
-    return dict(title=title, pages=pages, toc=toc, exth={k: exth[k].decode() for k in (122, 123, 124, 126, 127, 128, 524, 525, 527)})
+    return dict(title=title, pages=pages, jpegs=recs[first:first+len(pages)], toc=toc, exth={k: exth[k].decode() for k in (122, 123, 124, 126, 127, 128, 524, 525, 527)})
 
 if __name__ == '__main__':
     r = read(sys.argv[1]); print('OK', r['title'], '|', len(r['pages']), 'pages', sorted(set(r['pages'])), '|', r['toc'][:3], r['toc'][-1], len(r['toc']), r['exth'])

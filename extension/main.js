@@ -164,7 +164,7 @@ function collector(o,skip,signal){
     async finish(title,id){
       if(!one)return;
       if(!book.pages.length)throw Error("No pages to put in the book.");
-      const key=(o.format==="azw3"?"bookazw32|":"book3|")+id+"|"+pageKey(o)+"|"+o.lang+"|"+title;
+      const key=(o.format==="azw3"?"bookazw33|":"book4|")+id+"|"+pageKey(o)+"|"+o.lang+"|"+title;
       if(skip&&await alreadySaved(key)){log("This book is already saved");return}
       await writePages(book.pages,o.format,"Chapter Shelf/Books/"+safe(title),title,key,o,signal,report,log,book.toc);
     },

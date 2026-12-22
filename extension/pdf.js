@@ -28,13 +28,37 @@ function pdfBounds(c){
   left=Math.max(0,left-3);top=Math.max(0,top-3);
   return [left,top,Math.min(w,right+4)-left,Math.min(h,bottom+4)-top];
 }
-// One PDF page to one or two page canvases.
+// A page about twice the screen height or more (a long strip saved as a PDF page)
+// is cut into several Kindle pages, each rendered on its own at full width.
+async function pdfTall(p,base,s){
+  const small=p.getViewport({scale:Math.min(400/base.width,16000/base.height)});
+  const probe=surface(small.width,small.height),rows=[];
+  let cuts;
+  try{
+    await p.render({canvasContext:probe.getContext("2d"),viewport:small,background:"#fff"}).promise;
+    await analyze({blob:probe},probe.width,rows,new AbortController().signal);
+    cuts=tallCuts(rows,probe.width,Math.round(probe.width*s.h/s.w));
+  }finally{probe.width=probe.height=1}
+  const scale=s.w/base.width,ratio=base.height*scale/rows.length,images=[];
+  for(const [a,b] of cuts){
+    const top=Math.round(a*ratio),part=surface(s.w,Math.round(b*ratio)-top);
+    try{
+      await p.render({canvasContext:part.getContext("2d"),viewport:p.getViewport({scale,offsetY:-top}),background:"#fff"}).promise;
+      images.push(...placeImage(part,[0,0,part.width,part.height],{...s,mode:"fit",pad:true}));
+    }finally{part.width=part.height=1}
+  }
+  return {images,wide:false,rotation:p.rotate};
+}
+// One PDF page to one or more page canvases.
 async function pdfRender(doc,n,o){
   const s=pdfScreen(o),p=await doc.getPage(n);
   // PDF.js incorporates the PDF page's /Rotate in this viewport. Do not
   // rotate the embedded XObject independently, even when it is a JPEG.
   const base=p.getViewport({scale:1});
   const nativeWide=base.width>base.height;
+  if(base.height/base.width>=TALL*s.h/s.w){
+    try{return await pdfTall(p,base,s)}finally{p.cleanup()}
+  }
   const span=nativeWide||o.trim ? (o.mode==="split"?2*s.w:s.h) : s.w;
   const scale=Math.min(span/base.width,2*s.h/base.height,Math.sqrt(10000000/(base.width*base.height)));
   const viewport=p.getViewport({scale});
