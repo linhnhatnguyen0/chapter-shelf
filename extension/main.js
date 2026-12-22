@@ -14,10 +14,12 @@ const cache=new Map();
 const safe=s=>s.replace(/[\\/:*?"<>|\x00-\x1f]/g,"_").slice(0,100).replace(/[. ]+$/,"")||"Book";
 const nameOf=f=>f.name.replace(/\.[^.]+$/,"").trim()||"Comic";
 function settings(){
-  const format=$("format").value,cover=BOOKS.includes(format)?$("cover").files[0]:null;
+  const format=$("format").value,coverMode=BOOKS.includes(format)?$("coverMode").value:"page";
+  const cover=coverMode==="custom"?$("cover").files[0]:null;
   return {format,size:$("size").value,layout:$("layout").value,mode:$("wide").value,dir:$("direction").value,
     color:!$("gray").checked,trim:$("trim").checked,lang:$("lang").value,book:BOOKS.includes(format)?$("bookMode").value:"chapter",
-    coverFile:cover,coverId:cover?"|cover:"+cover.name+":"+cover.size+":"+cover.lastModified:""};
+    // Files on this computer have no series cover, so both other choices give page 1.
+    coverMode,coverFile:cover,coverId:cover?"|cover:"+cover.name+":"+cover.size+":"+cover.lastModified:coverMode==="page"&&!fromFiles()?"|cover:page1":""};
 }
 const fromFiles=()=>$("srcFiles").checked;
 function linkKind(){
@@ -78,7 +80,13 @@ function refresh(){
   const pages=PAGED.includes(o.format),none=o.format==="zip";
   $("size").disabled=$("layout").disabled=$("gray").disabled=none;
   $("wide").disabled=$("direction").disabled=$("trim").disabled=!pages;
-  $("lang").disabled=$("cover").disabled=$("bookMode").disabled=!BOOKS.includes(o.format);
+  $("lang").disabled=$("coverMode").disabled=$("cover").disabled=$("bookMode").disabled=!BOOKS.includes(o.format);
+  $("coverBox").hidden=o.coverMode!=="custom";
+  $("coverHint").textContent=!BOOKS.includes(o.format)?"The cover applies to AZW3 and EPUB."
+    :o.coverMode==="custom"?(o.coverFile?"This image is the cover of every book. The pages stay the same.":"Choose a JPEG, PNG or WebP image to continue.")
+    :o.coverMode==="page"?"Each book uses its own first page."
+    :files?"Files on this computer have no series cover, so page 1 is used."
+    :"Read from the series page on the site. If none is found, page 1 is used.";
   const titled=o.book==="one"||files&&$("local").files.length===1&&pages;
   $("title").disabled=!titled;
   $("title").placeholder=titled?defaultTitle():"Series - Chapter 0001, one per chapter";
@@ -86,7 +94,7 @@ function refresh(){
   $("previewBox").hidden=!(files&&fk==="pdf"&&previewDoc);
   $("start").textContent={epub:o.book==="one"?"Make One EPUB":"Make EPUB",azw3:o.book==="one"?"Make One AZW3":"Make AZW3",kindle:"Make Kindle ZIP",pdf:"Save PDF",both:"Save PDF and ZIP",zip:"Save Images"}[o.format];
   const ready=files?!!fk&&fk!=="mixed"&&!(fk==="pdf"&&!pages):picker||k?.requiresList?selected().length>0:!!k;
-  $("start").disabled=!!controller||!ready;
+  $("start").disabled=!!controller||!ready||o.coverMode==="custom"&&!o.coverFile;
   $("pickerHint").textContent=picker?selected().length+" of "+picker.list.length+" chapters selected":"Checks the reader and series in a background tab.";
 }
 // A new link: fill the chapter numbers and forget an old chapter list.
@@ -245,7 +253,7 @@ async function start(){
       if(!allowed)throw Error("Site access declined. Nothing was downloaded.");
       signal.throwIfAborted();
     }
-    o.cover=coverFinder({file:o.coverFile,source:k,link:$("link").value.trim(),series:picker?.series,gray:!o.color},signal);
+    o.cover=coverFinder({file:o.coverFile,source:o.coverMode==="series"?k:null,link:$("link").value.trim(),series:picker?.series,gray:!o.color},signal);
     const col=collector(o,skip,signal);
     if(files)await fromFilesOnDisk(o,signal,col);
     else await navigator.locks.request("chapter-shelf",{ifAvailable:true},async lock=>{

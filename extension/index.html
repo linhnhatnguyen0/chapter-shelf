@@ -97,9 +97,11 @@
           <label class="field"><span class="field__label">Language</span><select class="control" id="lang">
             <option value="vi">Vietnamese</option><option value="en">English</option><option value="ja">Japanese</option><option value="ko">Korean</option><option value="zh">Chinese</option><option value="fr">French</option><option value="und">Other / unspecified</option></select></label>
         </div>
-        <label class="field"><span class="field__label">Cover image (optional)</span>
+        <label class="field"><span class="field__label">Cover</span><select class="control" id="coverMode">
+          <option value="series">Use series cover</option><option value="page">Use page 1 as cover</option><option value="custom">Use a custom image</option></select></label>
+        <label class="field" id="coverBox" hidden><span class="field__label">Cover image</span>
           <input class="control" type="file" id="cover" accept="image/jpeg,image/png,image/webp"></label>
-        <p class="hint">Leave empty to use the series cover from the site, or page 1 if there is none. The pages stay the same.</p>
+        <p class="hint" id="coverHint"></p>
         <label class="check"><input id="skip" type="checkbox" checked>Skip anything already saved with these settings</label>
       </section>
     </fieldset>

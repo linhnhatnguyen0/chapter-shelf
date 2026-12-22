@@ -1,4 +1,4 @@
-"""Chapter Shelf extension 3.4.0: Vietnamese interface test.
+"""Chapter Shelf extension 3.4.1: Vietnamese interface test.
 Isolated headless Chromium with the unpacked extension; every site is mocked by a local HTTPS server.
 Runs real flows and checks that what the page shows is Vietnamese, then the English switch.
 Any English text the translator could not handle is collected in window.__shelfMisses."""
@@ -50,7 +50,7 @@ with sync_playwright() as pw:
 
         # 1. First screen: Vietnamese by default.
         open_page()
-        check('extension version 3.4.0', p.evaluate('chrome.runtime.getManifest().version') == '3.4.0')
+        check('extension version 3.4.1', p.evaluate('chrome.runtime.getManifest().version') == '3.4.1')
         check('page language is Vietnamese', p.evaluate('document.documentElement.lang') == 'vi')
         check('header has the English switch only', p.locator('.nav__link').all_inner_texts() == ['English'], str(p.locator('.nav__link').all_inner_texts()))
         check('headings and buttons translated', p.inner_text('h1') == 'Tạo sách Kindle' and p.inner_text('#start') == 'Tạo AZW3'

@@ -39,6 +39,13 @@ def scenarios(p, home, saved, has_mhtml):
     check('Daomeoden: both chapters share the series cover, not the logo', len(r) == 2 and all(near(x['cover'], COVER['dao']) for x in r) and log.count(FOUND) == 1, log[-300:] if len(r) != 2 else '')
     check('Daomeoden: page 1 unchanged', all(not near(x['jpegs'][0], COVER['dao']) and len(x['pages']) == 3 for x in r))
 
+    p.select_option('#coverMode', 'page'); log = run(); f = saved(); r = [read(x) for x in f]
+    check('page 1 chosen: saved again with page 1, site cover not searched', len(r) == 2 and all(x['cover'] == x['jpegs'][0] for x in r) and 'bìa' not in log, log[-300:])
+    p.select_option('#coverMode', 'series'); run(); check('back to series cover: already saved', saved() == [])
+    p.select_option('#coverMode', 'custom'); check('custom without an image: file field shown, start off', p.is_visible('#cover') and p.is_disabled('#start'))
+    p.set_input_files('#cover', str(MINE)); log = run(); f = saved()
+    check('custom image on a website book', len(f) == 2 and all(near(read(x)['cover'], '#00c000') for x in f) and FOUND not in log, log[-300:])
+
     open_page('https://hinettruyen.com/truyen-tranh/test-hi/chuong-2')
     p.evaluate("()=>{const f=window.fetch;window.fetch=(u,o)=>String(u).endsWith('cover.jpg')?Promise.reject(new TypeError('Failed to fetch')):f(u,o)}")
     pick('1.5'); log = run(); f = saved()
@@ -50,18 +57,18 @@ def scenarios(p, home, saved, has_mhtml):
     open_page('https://reader.example/manga/demo/chapter-1'); log = run(); f = saved(); r = read(f[0]) if f else None
     check('no series cover: page 1 is used', bool(r) and r['cover'] == r['jpegs'][0] and NONE in log, log[-300:])
 
-    open_page(); p.check('#srcFiles'); p.set_input_files('#local', [str(local / '2.png')]); log = run(); f = saved(); r = read(f[0])
+    open_page(); check('series cover is the default, no file field', p.input_value('#coverMode') == 'series' and not p.is_visible('#cover')); p.check('#srcFiles'); p.set_input_files('#local', [str(local / '2.png')]); log = run(); f = saved(); r = read(f[0])
     check('local images: page 1, no cover search', r['cover'] == r['jpegs'][0] and 'bìa' not in log, log)
-    p.set_input_files('#cover', str(MINE)); run(); f = saved(); r = read(f[0]) if f else None
+    p.select_option('#coverMode', 'custom'); p.set_input_files('#cover', str(MINE)); run(); f = saved(); r = read(f[0]) if f else None
     check('own cover: saved again with it', bool(r) and near(r['cover'], '#00c000') and len(r['pages']) == 1)
     run(); check('own cover: same settings are skipped', saved() == [])
     p.set_input_files('#cover', str(MINE2)); p.select_option('#format', 'epub'); run(); f = saved(); c, n = epub_cover(f[0])
     check('own cover in EPUB, not added as a page', near(c, '#0000d0') and n == 1)
-    p.set_input_files('#cover', []); run(); f = saved(); c, n = epub_cover(f[0])
+    p.select_option('#coverMode', 'page'); run(); f = saved(); c, n = epub_cover(f[0])
     check('EPUB without a cover marks page 1', not near(c, '#0000d0') and n == 1)
-    p.select_option('#format', 'pdf'); check('cover picker off for PDF', p.is_disabled('#cover'))
+    p.select_option('#format', 'pdf'); check('cover picker off for PDF', p.is_disabled('#coverMode'))
     check('everything translated', not [m for m in p.evaluate('[...window.__shelfMisses]') if 'over' in m], str(p.evaluate('[...window.__shelfMisses]')))
-    p.select_option('#format', 'azw3'); p.wait_for_timeout(300); p.screenshot(path=str(d / 'page.png'), full_page=True)
+    p.select_option('#format', 'azw3'); p.select_option('#coverMode', 'custom'); p.wait_for_timeout(300); p.screenshot(path=str(d / 'page.png'), full_page=True)
 
 with sync_playwright() as pw:
     if PART == 'extension':
