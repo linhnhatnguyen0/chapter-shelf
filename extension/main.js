@@ -16,7 +16,7 @@ const nameOf=f=>f.name.replace(/\.[^.]+$/,"").trim()||"Comic";
 function settings(){
   const format=$("format").value;
   return {format,size:$("size").value,layout:$("layout").value,mode:$("wide").value,dir:$("direction").value,
-    color:!$("gray").checked,trim:$("trim").checked,lang:$("lang").value,book:format==="epub"?$("bookMode").value:"chapter"};
+    color:!$("gray").checked,trim:$("trim").checked,lang:$("lang").value,book:BOOKS.includes(format)?$("bookMode").value:"chapter"};
 }
 const fromFiles=()=>$("srcFiles").checked;
 function linkKind(){
@@ -36,7 +36,7 @@ function fileKind(){
 }
 function selected(){return picker?picker.list.filter(c=>c.box.checked):[]}
 const chapterNum=c=>c.n.replace(/^0+(?=\d)/,"");
-// The title used for an "All chapters in one book" EPUB when the field is empty.
+// The title used for an "All chapters in one book" file when the field is empty.
 function defaultTitle(){
   if(fromFiles()){
     const list=[...$("local").files];
@@ -72,18 +72,18 @@ function refresh(){
     :k?"Any reader · "+new URL($("link").value.trim()).hostname+" · Load a list or follow next links from this chapter."
     :"Site access is requested when you load a list or start.";
   $("fileHint").textContent=fk==="mixed"?"Choose PDFs only, one Chapter Shelf ZIP, or images only."
-    :fk==="pdf"&&!["epub","kindle"].includes(o.format)?"PDFs can be saved as a Kindle EPUB or a Kindle image ZIP."
+    :fk==="pdf"&&!PAGED.includes(o.format)?"PDFs can be saved as a Kindle EPUB, a Kindle AZW3 or a Kindle image ZIP."
     :"Each PDF is one chapter. Images are ordered by filename with numbers in order, so 2 comes before 10.";
-  const pages=["epub","kindle"].includes(o.format),none=o.format==="zip";
+  const pages=PAGED.includes(o.format),none=o.format==="zip";
   $("size").disabled=$("layout").disabled=$("gray").disabled=none;
   $("wide").disabled=$("direction").disabled=$("trim").disabled=!pages;
-  $("lang").disabled=$("bookMode").disabled=o.format!=="epub";
+  $("lang").disabled=$("bookMode").disabled=!BOOKS.includes(o.format);
   const titled=o.book==="one"||files&&$("local").files.length===1&&pages;
   $("title").disabled=!titled;
   $("title").placeholder=titled?defaultTitle():"Series - Chapter 0001, one per chapter";
-  $("hint").textContent=pages?HINTS[o.mode]+(o.mode==="split"?" The "+(o.dir==="rtl"?"right":"left")+" half comes first.":""):"Landscape and direction apply to EPUB and Kindle image ZIP.";
+  $("hint").textContent=pages?HINTS[o.mode]+(o.mode==="split"?" The "+(o.dir==="rtl"?"right":"left")+" half comes first.":""):"Landscape and direction apply to EPUB, AZW3 and Kindle image ZIP.";
   $("previewBox").hidden=!(files&&fk==="pdf"&&previewDoc);
-  $("start").textContent={epub:o.book==="one"?"Make One EPUB":"Make EPUB",kindle:"Make Kindle ZIP",pdf:"Save PDF",both:"Save PDF and ZIP",zip:"Save Images"}[o.format];
+  $("start").textContent={epub:o.book==="one"?"Make One EPUB":"Make EPUB",azw3:o.book==="one"?"Make One AZW3":"Make AZW3",kindle:"Make Kindle ZIP",pdf:"Save PDF",both:"Save PDF and ZIP",zip:"Save Images"}[o.format];
   const ready=files?!!fk&&fk!=="mixed"&&!(fk==="pdf"&&!pages):picker||k?.requiresList?selected().length>0:!!k;
   $("start").disabled=!!controller||!ready;
   $("pickerHint").textContent=picker?selected().length+" of "+picker.list.length+" chapters selected":"Checks the reader and series in a background tab.";
@@ -132,7 +132,7 @@ function showPages(pages){
 }
 
 // Receives chapters in order and writes one book per chapter, or gathers them
-// into one EPUB with a contents entry per chapter.
+// into one EPUB or AZW3 with a contents entry per chapter.
 function collector(o,skip,signal){
   const one=o.book==="one",book={pages:[],toc:[],bytes:0};
   let saved=0,skipped=0,failed=0;
@@ -164,12 +164,12 @@ function collector(o,skip,signal){
     async finish(title,id){
       if(!one)return;
       if(!book.pages.length)throw Error("No pages to put in the book.");
-      const key="book3|"+id+"|"+pageKey(o)+"|"+o.lang+"|"+title;
+      const key=(o.format==="azw3"?"bookazw32|":"book3|")+id+"|"+pageKey(o)+"|"+o.lang+"|"+title;
       if(skip&&await alreadySaved(key)){log("This book is already saved");return}
-      await writePages(book.pages,"epub","Chapter Shelf/Books/"+safe(title),title,key,o,signal,report,log,book.toc);
+      await writePages(book.pages,o.format,"Chapter Shelf/Books/"+safe(title),title,key,o,signal,report,log,book.toc);
     },
     summary(){
-      return one?"Done · One EPUB, "+book.toc.length+" chapters, "+book.pages.length+" pages"
+      return one?"Done · One "+o.format.toUpperCase()+", "+book.toc.length+" chapters, "+book.pages.length+" pages"
         :"Done · "+saved+" saved, "+skipped+" skipped"+(failed?", "+failed+" failed":"");
     }
   };

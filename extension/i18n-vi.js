@@ -67,7 +67,7 @@
     "Each PDF is one chapter. Images are ordered by filename with numbers in order, so 2 comes before 10.":
       "Mỗi PDF là một chương. Ảnh được xếp theo tên file, số theo thứ tự, nên 2 đứng trước 10.",
     "Choose PDFs only, one Chapter Shelf ZIP, or images only.": "Chỉ chọn PDF, một file ZIP của Chapter Shelf, hoặc chỉ ảnh.",
-    "PDFs can be saved as a Kindle EPUB or a Kindle image ZIP.": "PDF chỉ lưu được thành Kindle EPUB hoặc ZIP ảnh Kindle.",
+    "PDFs can be saved as a Kindle EPUB, a Kindle AZW3 or a Kindle image ZIP.": "PDF chỉ lưu được thành Kindle EPUB, Kindle AZW3 hoặc ZIP ảnh Kindle.",
     // Chapters
     "Chapters": "Chương",
     "First chapter": "Chương đầu",
@@ -112,7 +112,7 @@
     "Wide pages are turned 90° to the left.": "Trang rộng được xoay 90° sang trái.",
     "Wide pages are cut in the middle into two pages. The left half comes first.": "Trang rộng được cắt đôi ở giữa thành hai trang. Nửa trái đứng trước.",
     "Wide pages are cut in the middle into two pages. The right half comes first.": "Trang rộng được cắt đôi ở giữa thành hai trang. Nửa phải đứng trước.",
-    "Landscape and direction apply to EPUB and Kindle image ZIP.": "Trang ngang và hướng đọc chỉ áp dụng cho EPUB và ZIP ảnh Kindle.",
+    "Landscape and direction apply to EPUB, AZW3 and Kindle image ZIP.": "Trang ngang và hướng đọc chỉ áp dụng cho EPUB, AZW3 và ZIP ảnh Kindle.",
     "Landscape": "Ngang",
     "Portrait": "Dọc",
     // Book
@@ -137,6 +137,8 @@
     // Run panel
     "Make EPUB": "Tạo EPUB",
     "Make One EPUB": "Tạo một EPUB",
+    "Make AZW3": "Tạo AZW3",
+    "Make One AZW3": "Tạo một AZW3",
     "Make Kindle ZIP": "Tạo ZIP Kindle",
     "Save PDF": "Lưu PDF",
     "Save PDF and ZIP": "Lưu PDF và ZIP",
@@ -181,7 +183,10 @@
     "No pages to save.": "Không có trang nào để lưu.",
     "Saving Kindle image ZIP": "Đang lưu ZIP ảnh Kindle",
     "Packaging EPUB": "Đang đóng gói EPUB",
+    "Packaging AZW3": "Đang đóng gói AZW3",
     "EPUB exceeds 200 MB. Choose a smaller page size or fewer chapters.": "EPUB vượt quá 200 MB. Hãy chọn cỡ trang nhỏ hơn hoặc ít chương hơn.",
+    "AZW3 exceeds 200 MB. Choose a smaller page size or fewer chapters.": "AZW3 vượt quá 200 MB. Hãy chọn cỡ trang nhỏ hơn hoặc ít chương hơn.",
+    "Too many pages for one AZW3. Choose fewer chapters.": "Quá nhiều trang cho một file AZW3. Hãy chọn ít chương hơn.",
     "Saving originals": "Đang lưu ảnh gốc",
     "Saving PDF": "Đang lưu PDF",
     "PDF saved": "Đã lưu PDF",
@@ -244,7 +249,7 @@
   // Whole-segment patterns. A function result is translated text; t() translates a captured part.
   const RULES = [
     [/^(\d+) saved, (\d+) skipped(?:, (\d+) failed)?$/, (m, s, k, f) => "đã lưu " + s + ", bỏ qua " + k + (f ? ", lỗi " + f : "")],
-    [/^One EPUB, (\d+) chapters?, (\d+) pages?$/, (m, c, p) => "Một EPUB, " + c + " chương, " + p + " trang"],
+    [/^One (EPUB|AZW3), (\d+) chapters?, (\d+) pages?$/, (m, f, c, p) => "Một " + f + ", " + c + " chương, " + p + " trang"],
     [/^(\d+) of (\d+) chapters selected$/, (m, a, b) => "Đã chọn " + a + "/" + b + " chương"],
     [/^Found (\d+) chapters\. Tick the ones you want\.$/, (m, n) => "Tìm thấy " + n + " chương. Hãy đánh dấu các chương bạn muốn."],
     [/^(\d+) chapters?$/, (m, n) => n + " chương"],
@@ -296,7 +301,7 @@
     [/^Edge did not answer (.+)\.$/, (m, x) => "Edge không phản hồi " + x + "."],
   ];
   // Kept as they are: product, format and site names.
-  const KEEP = new Set(["Chapter Shelf", "Kindle EPUB", "EPUB", "PDF", "ZIP", "Daomeoden", "Hinettruyen", "NetTruyenUS",
+  const KEEP = new Set(["Chapter Shelf", "Kindle EPUB", "EPUB", "Kindle AZW3 (USB)", "AZW3", "PDF", "ZIP", "Daomeoden", "Hinettruyen", "NetTruyenUS",
     ".reader img", "a[rel=next]"]);            // CSS selector examples
 
   const made = new Set(), misses = new Set();

@@ -16,3 +16,7 @@ from the folder above `outputs/` and expect `work/venv` (Python with Playwright
 and Pillow), a self-signed certificate in `work/certs22/` (not committed) and a
 sample PDF at `work/epub30/Mixed.pdf`. Set `SHELF_TEST_EXE` to the path of a
 built `Chapter Shelf.exe` to test a packaged build.
+
+`test-azw3.py` runs the real extension and the real desktop app on local files
+and reads the AZW3 back with `check_azw3.py`. Add `extension` or `desktop` to run
+one half; the halves can run at the same time.

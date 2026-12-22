@@ -53,7 +53,7 @@ try:
         check('page language is Vietnamese', p.evaluate('document.documentElement.lang') == 'vi')
         check('header: Trình duyệt, Dùng trang Edge, English switch',
               [p.inner_text(s) for s in ('#browserToggle', '#useEdge', '#langToggle')] == ['Trình duyệt', 'Dùng trang Edge', 'English'])
-        check('headings and buttons translated', p.inner_text('h1') == 'Tạo sách Kindle' and p.inner_text('#start') == 'Tạo EPUB'
+        check('headings and buttons translated', p.inner_text('h1') == 'Tạo sách Kindle' and p.inner_text('#start') == 'Tạo AZW3'
               and status() == 'Sẵn sàng' and p.inner_text('#h-pages') == 'Trang' and p.inner_text('#reader') == 'Hiện trang đọc',
               f"{p.inner_text('h1')} | {p.inner_text('#start')} | {status()}")
         check('select options translated', p.locator('#wide option').all_inner_texts()[0] == 'Giữ trang ngang'
@@ -81,7 +81,7 @@ try:
         check('PDF preview caption in Vietnamese', re.match(r'Trang \d+/4 · (Ngang|Dọc)', cap) is not None , cap)
         check('PDF status in Vietnamese', re.search(r'1 PDF · Mixed\.pdf: \d+ trang, \d+ trang ngang', status()) is not None, status())
         p.select_option('#format', 'pdf')
-        check('PDF source hint in Vietnamese', p.inner_text('#fileHint') == 'PDF chỉ lưu được thành Kindle EPUB hoặc ZIP ảnh Kindle.', p.inner_text('#fileHint'))
+        check('PDF source hint in Vietnamese', p.inner_text('#fileHint') == 'PDF chỉ lưu được thành Kindle EPUB, Kindle AZW3 hoặc ZIP ảnh Kindle.', p.inner_text('#fileHint'))
         shot('3-pdf'); all_misses |= set(misses())
 
         # 4. Hinettruyen list, a bad range, then one chapter.

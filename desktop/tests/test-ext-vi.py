@@ -1,4 +1,4 @@
-"""Chapter Shelf extension 3.2.0: Vietnamese interface test.
+"""Chapter Shelf extension 3.3.0: Vietnamese interface test.
 Isolated headless Chromium with the unpacked extension; every site is mocked by a local HTTPS server.
 Runs real flows and checks that what the page shows is Vietnamese, then the English switch.
 Any English text the translator could not handle is collected in window.__shelfMisses."""
@@ -50,10 +50,10 @@ with sync_playwright() as pw:
 
         # 1. First screen: Vietnamese by default.
         open_page()
-        check('extension version 3.2.0', p.evaluate('chrome.runtime.getManifest().version') == '3.2.0')
+        check('extension version 3.3.0', p.evaluate('chrome.runtime.getManifest().version') == '3.3.0')
         check('page language is Vietnamese', p.evaluate('document.documentElement.lang') == 'vi')
         check('header has the English switch only', p.locator('.nav__link').all_inner_texts() == ['English'], str(p.locator('.nav__link').all_inner_texts()))
-        check('headings and buttons translated', p.inner_text('h1') == 'Tạo sách Kindle' and p.inner_text('#start') == 'Tạo EPUB'
+        check('headings and buttons translated', p.inner_text('h1') == 'Tạo sách Kindle' and p.inner_text('#start') == 'Tạo AZW3'
               and status() == 'Sẵn sàng' and p.inner_text('#h-pages') == 'Trang' and p.inner_text('#reader') == 'Hiện tab đọc',
               f"{p.inner_text('h1')} | {p.inner_text('#start')} | {status()} | {p.inner_text('#reader')}")
         check('Chrome wording kept for the reader tab', p.inner_text('#where').startswith('Giữ tab này mở.'), p.inner_text('#where'))
@@ -130,7 +130,7 @@ with sync_playwright() as pw:
         p.evaluate("document.getElementById('settings').disabled=false")
         p.click('#langToggle'); p.wait_for_load_state(); p.wait_for_timeout(800)
         check('switch to English', p.evaluate('document.documentElement.lang') == 'en' and p.inner_text('h1') == 'Make a Kindle book'
-              and p.inner_text('#langToggle') == 'Tiếng Việt' and p.inner_text('#start') == 'Make EPUB' and status() == 'Ready', p.inner_text('h1'))
+              and p.inner_text('#langToggle') == 'Tiếng Việt' and p.inner_text('#start') == 'Make AZW3' and status() == 'Ready', p.inner_text('h1'))
         shot('6-english')
         p.reload(); p.wait_for_timeout(500)
         check('English choice is remembered', p.inner_text('h1') == 'Make a Kindle book')

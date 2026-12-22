@@ -59,7 +59,7 @@
         <h2 class="panel__title" id="h-pages">Pages</h2>
         <div class="grid-2">
           <label class="field"><span class="field__label">Kindle screen</span><select class="control" id="size">
-            <option>1072x1448</option><option selected>1080x1440</option><option>1236x1648</option><option>1264x1680</option><option>1272x1696</option><option>1440x1920</option><option>1860x2480</option></select></label>
+            <option>1072x1448</option><option>1080x1440</option><option>1236x1648</option><option selected>1264x1680</option><option>1272x1696</option><option>1440x1920</option><option>1860x2480</option></select></label>
           <label class="field"><span class="field__label">Long strips</span><select class="control" id="layout">
             <option value="panels">Keep panels together</option><option value="classic">Larger text, more breaks</option><option value="original">One image per page</option></select></label>
         </div>
@@ -88,7 +88,7 @@
         <h2 class="panel__title" id="h-book">Book</h2>
         <div class="grid-2">
           <label class="field"><span class="field__label">Save as</span><select class="control" id="format">
-            <option value="epub">Kindle EPUB</option><option value="kindle">Kindle image ZIP</option><option value="pdf">PDF</option><option value="both">PDF + image ZIP</option><option value="zip">Original images (ZIP)</option></select></label>
+            <option value="azw3">Kindle AZW3 (USB)</option><option value="epub">Kindle EPUB</option><option value="kindle">Kindle image ZIP</option><option value="pdf">PDF</option><option value="both">PDF + image ZIP</option><option value="zip">Original images (ZIP)</option></select></label>
           <label class="field"><span class="field__label">Chapters</span><select class="control" id="bookMode">
             <option value="chapter">One book per chapter</option><option value="one">All chapters in one book</option></select></label>
         </div>
@@ -104,7 +104,7 @@
     <aside class="side">
       <section class="panel">
         <div class="actions">
-          <button class="btn btn--primary btn--grow" type="button" id="start">Make EPUB</button>
+          <button class="btn btn--primary btn--grow" type="button" id="start">Make AZW3</button>
           <button class="btn btn--secondary" type="button" disabled id="stop">Stop</button>
         </div>
         <strong class="status" id="status" role="status">Ready</strong>
@@ -120,4 +120,4 @@
     </aside>
   </div>
 </main>
-<script src="files.js"></script><script src="output.js"></script><script src="generic.js"></script><script src="reader.js"></script><script src="dao.js"></script><script src="chapters.js"></script><script src="pdf.js"></script><script src="main.js"></script></body></html>
+<script src="files.js"></script><script src="azw3.js"></script><script src="output.js"></script><script src="generic.js"></script><script src="reader.js"></script><script src="dao.js"></script><script src="chapters.js"></script><script src="pdf.js"></script><script src="main.js"></script></body></html>
