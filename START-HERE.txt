@@ -1,4 +1,9 @@
-CHAPTER SHELF 3.3.1   |   Chrome 116 or newer
+CHAPTER SHELF 3.4.0   |   Chrome 116 or newer
+
+WHAT'S NEW IN 3.4
+AZW3 and EPUB books from a website use the series cover, so all chapters of
+a series match in the Kindle library. Page 1 is the cover when none is
+found. You can also choose your own under Cover image. See COVER below.
 
 WHAT'S NEW IN 3.3.1
 Art about twice the screen height or more is cut into two or more pages, so
@@ -83,7 +88,7 @@ UPDATE FROM 3.2, 3.1, 3.0 OR 2.x
 Close Chapter Shelf tabs. Back up the unpacked extension folder. Replace
 its contents with everything inside the new extension folder, including
 i18n-vi.js, _locales, chapters.js, fonts and pdfjs. Keep the existing folder path. Open
-chrome://extensions, click Reload and check for version 3.3.1.
+chrome://extensions, click Reload and check for version 3.4.0.
 
 FIRST INSTALL
 Extract the ZIP. In chrome://extensions enable Developer mode, choose Load
@@ -157,6 +162,13 @@ SAVE AS
       and direction settings do not apply to these.
 1264x1680 (default) suits the 7-inch Colorsoft. Check your device's resolution and pick
 the closest.
+
+COVER
+AZW3 and EPUB books from a website use the series cover, read from the
+series page in a background tab. If none is found, or for files on this
+computer, page 1 is the cover. To use your own, choose a JPEG, PNG or WebP
+under Cover image. The pages themselves do not change. Chapters already
+saved keep their old cover unless you untick Skip anything already saved.
 
 LONG STRIPS
 Keep panels together prioritizes gaps and scales down tall artwork.

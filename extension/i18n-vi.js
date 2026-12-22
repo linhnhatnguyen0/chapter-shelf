@@ -124,6 +124,13 @@
     "One book per chapter": "Mỗi chương một cuốn",
     "All chapters in one book": "Gộp tất cả vào một cuốn",
     "Book title": "Tên sách",
+    "Cover image (optional)": "Ảnh bìa (không bắt buộc)",
+    "Leave empty to use the series cover from the site, or page 1 if there is none. The pages stay the same.":
+      "Để trống để dùng ảnh bìa bộ truyện trên trang web, hoặc trang 1 nếu không có. Các trang truyện giữ nguyên.",
+    "Looking for the series cover": "Đang tìm ảnh bìa bộ truyện",
+    "Series cover added": "Đã thêm ảnh bìa bộ truyện",
+    "No series cover found. Page 1 is the cover.": "Không tìm thấy ảnh bìa bộ truyện. Dùng trang 1 làm bìa.",
+    "The cover image could not be read. Choose a JPEG, PNG or WebP.": "Không đọc được ảnh bìa. Hãy chọn ảnh JPEG, PNG hoặc WebP.",
     "Series - Chapter 0001, one per chapter": "Bộ truyện - Chapter 0001, mỗi chương một cuốn",
     "Language": "Ngôn ngữ",
     "Vietnamese": "Tiếng Việt",

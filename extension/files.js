@@ -303,10 +303,15 @@ function buildBook(pages,title,opt,signal){
     const id="p"+numbered(i+1),name=id+".xhtml",img=id+".jpg",label="Page "+(i+1);
     add("Book/"+img,blob);
     add("Book/"+name,head+'<title>'+label+'</title><meta name="viewport" content="width='+w+', height='+h+'"/><style>html,body{padding:0;margin:0;width:100%;height:100%}img{display:block;width:100%;height:100%;object-fit:contain}</style></head><body><img src="'+img+'" width="'+w+'" height="'+h+'" alt="'+label+'"/></body></html>');
-    items.push('<item id="'+id+'" href="'+name+'" media-type="application/xhtml+xml"/><item id="i'+id+'" href="'+img+'" media-type="image/jpeg"'+(i===0?' properties="cover-image"':'')+'/>');
+    items.push('<item id="'+id+'" href="'+name+'" media-type="application/xhtml+xml"/><item id="i'+id+'" href="'+img+'" media-type="image/jpeg"'+(i===0&&!opt.cover?' properties="cover-image"':'')+'/>');
     spine.push('<itemref idref="'+id+'"/>');
     nav.push('<li><a href="'+name+'">'+(i+1)+'</a></li>');
   });
+  // A series cover is not a page: readers show it in the library only.
+  if(opt.cover){
+    add("Book/cover.jpg",opt.cover.blob);
+    items.push('<item id="cover" href="cover.jpg" media-type="image/jpeg" properties="cover-image"/>');
+  }
   // opt.toc: [{title,index}] marks where each chapter starts in a combined book.
   const toc=(opt.toc?.length?opt.toc:[{title,index:0}]).map(c=>'<li><a href="p'+numbered(c.index+1)+'.xhtml">'+esc(c.title)+'</a></li>').join('');
   add("Book/nav.xhtml",head+'<title>Contents</title></head><body><nav epub:type="toc"><h1>Contents</h1><ol>'+toc+'</ol></nav><nav epub:type="page-list" hidden="hidden"><h2>Pages</h2><ol>'+nav.join('')+'</ol></nav></body></html>');

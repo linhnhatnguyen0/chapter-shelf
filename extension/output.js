@@ -26,6 +26,7 @@ async function save(blob,filename,key,signal){
 //   format  epub | azw3 | kindle | pdf | both | zip      size  "1080x1440"
 //   layout  panels | classic | original           mode  keep | fit | cw | ccw | split
 //   dir     ltr | rtl      color  true unless grayscale      trim  PDF margin detection
+//   coverId identifies a cover image chosen by the user      cover  finds the cover (cover.js)
 //   lang    book language  book   chapter (one book per chapter) | one
 const FORMATS={both:["pdf","zip"],pdf:["pdf"],zip:["zip"],kindle:["kindle"],epub:["epub"],azw3:["azw3"]};
 // Formats made of Kindle pages, and those that can hold several chapters in one book.
@@ -37,8 +38,8 @@ function outputJobs(keyBase,o){
     pdf:"|pdf12|"+o.layout+"|"+o.size+"|"+o.color,
     zip:"|zip",
     kindle:"|kindle4|"+pageKey(o),
-    epub:"|epub4|"+pageKey(o)+"|"+o.lang,
-    azw3:"|azw33|"+pageKey(o)+"|"+o.lang
+    epub:"|epub4|"+pageKey(o)+"|"+o.lang+o.coverId,
+    azw3:"|azw33|"+pageKey(o)+"|"+o.lang+o.coverId
   }[kind]}));
 }
 async function pendingJobs(keyBase,o,skip){
@@ -58,7 +59,7 @@ async function writePages(pages,kind,base,title,key,o,signal,report,log,toc){
     await save(await archive(named,signal),base+"_Kindle.zip",key,signal);
     log("Kindle image ZIP · "+pages.length+" pages");
   }else{
-    const type=kind.toUpperCase(),opt={lang:o.lang||"und",dir:o.dir||"ltr",size:o.size,toc};
+    const type=kind.toUpperCase(),opt={lang:o.lang||"und",dir:o.dir||"ltr",size:o.size,toc,cover:await o.cover?.()};
     report("Packaging "+type);
     const book=await (kind==="azw3"?buildAzw3:buildBook)(pages,title,opt,signal);
     if(book.size>200000000)throw Error(type+" exceeds 200 MB. Choose a smaller page size or fewer chapters.");

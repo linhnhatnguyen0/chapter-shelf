@@ -14,9 +14,10 @@ const cache=new Map();
 const safe=s=>s.replace(/[\\/:*?"<>|\x00-\x1f]/g,"_").slice(0,100).replace(/[. ]+$/,"")||"Book";
 const nameOf=f=>f.name.replace(/\.[^.]+$/,"").trim()||"Comic";
 function settings(){
-  const format=$("format").value;
+  const format=$("format").value,cover=BOOKS.includes(format)?$("cover").files[0]:null;
   return {format,size:$("size").value,layout:$("layout").value,mode:$("wide").value,dir:$("direction").value,
-    color:!$("gray").checked,trim:$("trim").checked,lang:$("lang").value,book:BOOKS.includes(format)?$("bookMode").value:"chapter"};
+    color:!$("gray").checked,trim:$("trim").checked,lang:$("lang").value,book:BOOKS.includes(format)?$("bookMode").value:"chapter",
+    coverFile:cover,coverId:cover?"|cover:"+cover.name+":"+cover.size+":"+cover.lastModified:""};
 }
 const fromFiles=()=>$("srcFiles").checked;
 function linkKind(){
@@ -77,7 +78,7 @@ function refresh(){
   const pages=PAGED.includes(o.format),none=o.format==="zip";
   $("size").disabled=$("layout").disabled=$("gray").disabled=none;
   $("wide").disabled=$("direction").disabled=$("trim").disabled=!pages;
-  $("lang").disabled=$("bookMode").disabled=!BOOKS.includes(o.format);
+  $("lang").disabled=$("cover").disabled=$("bookMode").disabled=!BOOKS.includes(o.format);
   const titled=o.book==="one"||files&&$("local").files.length===1&&pages;
   $("title").disabled=!titled;
   $("title").placeholder=titled?defaultTitle():"Series - Chapter 0001, one per chapter";
@@ -164,7 +165,7 @@ function collector(o,skip,signal){
     async finish(title,id){
       if(!one)return;
       if(!book.pages.length)throw Error("No pages to put in the book.");
-      const key=(o.format==="azw3"?"bookazw33|":"book4|")+id+"|"+pageKey(o)+"|"+o.lang+"|"+title;
+      const key=(o.format==="azw3"?"bookazw33|":"book4|")+id+"|"+pageKey(o)+"|"+o.lang+"|"+title+o.coverId;
       if(skip&&await alreadySaved(key)){log("This book is already saved");return}
       await writePages(book.pages,o.format,"Chapter Shelf/Books/"+safe(title),title,key,o,signal,report,log,book.toc);
     },
@@ -244,6 +245,7 @@ async function start(){
       if(!allowed)throw Error("Site access declined. Nothing was downloaded.");
       signal.throwIfAborted();
     }
+    o.cover=coverFinder({file:o.coverFile,source:k,link:$("link").value.trim(),series:picker?.series,gray:!o.color},signal);
     const col=collector(o,skip,signal);
     if(files)await fromFilesOnDisk(o,signal,col);
     else await navigator.locks.request("chapter-shelf",{ifAvailable:true},async lock=>{

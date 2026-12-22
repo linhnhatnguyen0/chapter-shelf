@@ -20,6 +20,9 @@ def img(key, text, color, w=800, h=1300):
     if key not in IMG: IMG[key] = picture(w, h, text, color)
     return IMG[key]
 html = lambda body: '<!doctype html><meta charset=utf-8><title>t</title>' + body
+# Series covers. LOGO is offered as the page image by one site and must be refused.
+COVER = {'dao': '#c01080', 'hi': '#10a0c0', 'list': '#e0a000'}
+def cover(key): return img('cover ' + key, '', COVER[key], 400, 600)
 hits = {}
 def fulfill(route, body, ctype):
     route.fulfill(status=200, body=body, headers={'content-type': ctype, 'cache-control': 'no-store'})
@@ -30,7 +33,7 @@ def dao(route):
     path = route.request.url.split('daomeoden.net', 1)[1]
     if path.rstrip('/') == '/truyen-tranh/test-series':
         links = ''.join(f'<a href="/doc-truyen-tranh/test-series/chuong-{n}-{i}">Chương {n}</a>' for n, i in CH)
-        return fulfill(route, html('<h1>Test Series</h1>' + links + '<a href="/other">x</a>'), 'text/html')
+        return fulfill(route, html('<meta property="og:image" content="https://s1.imggo.net/logo.png"><h1>Test Series</h1><div class="thumb"><img alt="Test Series" src="https://s1.imggo.net/cover/dao.jpg"></div><a href="/truyen-tranh/other"><img alt="Other" class="cover" src="https://s1.imggo.net/cover/other.jpg"></a>' + links + '<a href="/other">x</a>'), 'text/html')
     mm = re.match(r'/doc-truyen-tranh/test-series/chuong-([\d.]+)-(\d+-0)$', path)
     if mm:
         n, i = mm.groups()
@@ -40,6 +43,9 @@ def dao(route):
 def imggo(route):
     url = route.request.url
     hits[url] = hits.get(url, 0) + 1
+    if url.endswith('/cover/dao.jpg'): return fulfill(route, cover('dao'), 'image/jpeg')
+    if url.endswith('/cover/other.jpg'): return fulfill(route, img('other', '', '#404040', 400, 600), 'image/jpeg')
+    if url.endswith('/logo.png'): return fulfill(route, img('logo', 'LOGO', '#222222', 600, 200), 'image/jpeg')
     if url.endswith('/102-0/2.jpg') and route.request.resource_type == 'fetch' and hits[url] == 1:
         return route.fulfill(status=503, body='busy')          # retry test
     mm = re.search(r'/books/(\d+)-0/(\d)\.jpg', url)
@@ -70,6 +76,7 @@ def reader(route):
         imgs = ''.join(f'<img alt="Demo - Chapter {n} - Trang {j}" src="https://reader.example/img/{n}/{j}.jpg">' for j in (1, 2, 3, 4))
         nxt = f'<a href="/manga/demo/chapter-{n+1}">Next chapter</a>' if n < 3 else ''
         return fulfill(route, html('<article class="reader-content">' + imgs + '</article>' + nxt), 'text/html')
+    if lp == '/cover/list.jpg': return fulfill(route, cover('list'), 'image/jpeg')
     mm = re.search(r'/img/(\d)/(\d)\.jpg$', route.request.url)
     if mm: return fulfill(route, img('g' + mm.group(0), f'G{mm.group(1)}-{mm.group(2)}', '#1f6f8a'), 'image/jpeg')
     route.fulfill(status=404, body='no')
@@ -84,7 +91,7 @@ def hinet(route):
     if path.rstrip('/') == '/truyen-tranh/test-hi':
         rows = ''.join(f'<a href="/truyen-tranh/test-hi/chuong-{n}">Chương {n}</a>' for n in ('3', '2'))
         more = ''.join(f"<a href='/truyen-tranh/test-hi/chuong-{n}'>Chương {n}</a>" for n in HI_MORE)
-        body = ('<h1>Test Hi</h1><div class="summary">Story <a class="view-more" href="/synopsis-page">Xem thêm</a></div>'
+        body = ('<h1>Test Hi</h1><img alt="Test Hi" src="https://i1.kcgsbok.com/hi/cover.jpg"><div class="summary">Story <a class="view-more" href="/synopsis-page">Xem thêm</a></div>'
                 '<a href="/truyen-tranh/test-hi/chuong-99">Newest elsewhere</a>'
                 f'<div class="list-chapter" id="lc">{rows}<button class="view-more hidden" type="button">Xem thêm</button></div>'
                 '<script>document.querySelector("#lc .view-more").onclick=e=>{const b=e.currentTarget;'
@@ -97,6 +104,7 @@ def hinet(route):
         return fulfill(route, html('<div class="reading">' + imgs + '</div>'), 'text/html')
     route.fulfill(status=404, body='no')
 def kcgsbok(route):
+    if route.request.url.endswith('/hi/cover.jpg'): return fulfill(route, cover('hi'), 'image/jpeg')
     mm = re.search(r'/hi/([\d.]+)/(\d)\.jpg$', route.request.url)
     if not mm: return route.fulfill(status=404, body='no')
     fulfill(route, img('hi' + mm.group(0), f'HI {mm.group(1)}-{mm.group(2)}', '#6a3b8a'), 'image/jpeg')
@@ -105,7 +113,7 @@ def kcgsbok(route):
 def reader_list(route, path):
     if path.rstrip('/') == '/manga/list':
         links = ''.join(f'<a href="/manga/list/chapter-{n}">Chapter {n}</a>' for n in (1, 2, 3))
-        return fulfill(route, html('<h1>List Series</h1>' + links), 'text/html')
+        return fulfill(route, html('<meta property="og:image" content="/cover/list.jpg"><h1>List Series</h1>' + links), 'text/html')
     n = int(re.search(r'chapter-(\d+)$', path).group(1))
     imgs = ''.join(f'<img alt="List - Chapter {n} - Trang {j}" src="https://reader.example/img/{n}/{j}.jpg">' for j in (1, 2, 3))
     return fulfill(route, html('<nav class="breadcrumb"><a href="/">Home</a><a href="/manga/list">List Series</a></nav>'

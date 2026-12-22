@@ -28,7 +28,7 @@ def toc(path):
         return re.findall(r'<li><a href="(p\d+)\.xhtml">([^<]*)</a>', z.read('Book/nav.xhtml').decode().split('page-list')[0])
 def sizes(path):
     with zipfile.ZipFile(path) as z:
-        names = sorted(k for k in z.namelist() if k.endswith('.jpg'))
+        names = sorted(k for k in z.namelist() if re.search(r'\d\.jpg$', k))   # pages, not cover.jpg
         return names, [Image.open(io.BytesIO(z.read(k))).size for k in names]
 
 PORT_CDP = 9345
@@ -146,12 +146,12 @@ try:
         check('duplicate chapter 3 files are distinct', any('103-0' in n for n in names) and any('104-0' in n for n in names) and any('0002.5' in n for n in names), str(names))
         check('image retry recovered (503 then OK)', hits.get('https://s1.imggo.net/books/102-0/2.jpg', 0) >= 2)
         st = start(); check('Daomeoden skips saved chapters', st.startswith('Done · 0 saved, 4 skipped'), st)
-        before = sum(v for k, v in hits.items() if 'imggo' in k)
+        before = sum(v for k, v in hits.items() if '.imggo.net/books/' in k)
         setup(format='epub', bookMode='one')
         st = start(); got = new_files(); names = rel(got)
         entries = [t for _, t in toc(got[0])] if got else []
         check('Daomeoden: one EPUB of 4 chapters, contents per chapter', st.startswith('Done · One EPUB, 4 chapters') and len(got) == 1 and entries == ['Chapter 2', 'Chapter 2.5', 'Chapter 3', 'Chapter 3'], f'{st} {names} {entries}')
-        check('chapters loaded earlier are reused, not downloaded again', sum(v for k, v in hits.items() if 'imggo' in k) == before)
+        check('chapters loaded earlier are reused, not downloaded again', sum(v for k, v in hits.items() if '.imggo.net/books/' in k) == before)
         check('Daomeoden background tabs in Edge closed', not any('daomeoden.net' in u for u in all_urls()))
         if got: shutil.copyfile(got[0], out / 'dao-book.epub')
 

@@ -188,15 +188,15 @@ async function discoverChapters(site,link,signal){
     }
     return [...found.values()].sort((a,b)=>a.n-b.n||a.url.localeCompare(b.url));
   }
-  let list=[],title=site.slug.split("/").pop().replace(/^Series-/,"");
+  let list=[],series,cover,title=site.slug.split("/").pop().replace(/^Series-/,"");
   try{
-    let series;
-    if(site.key==="hi")series=site.prefix.slice(0,-"/chuong-".length);
+    if(site.key==="hi")series=cover=site.prefix.slice(0,-"/chuong-".length);
     else{
       const page=await scanReaderPage(link,signal);
       list=page.menus.map(rows=>collect(rows,true)).find(rows=>rows.length>1&&rows.some(c=>normalized(c.url)===normalized(link)))||[];
+      cover=seriesCandidate(page,start);
       if(!list.length){
-        series=seriesCandidate(page,start);
+        series=cover;
         const inline=collect(page.links);
         if(!series&&inline.length>=3&&inline.some(c=>normalized(c.url)===normalized(link)))list=inline;
       }
@@ -213,6 +213,6 @@ async function discoverChapters(site,link,signal){
     if(auto?(normalized(c.url)===normalized(link)||titleId&&listedNumber(link)===Number(c.n)):start.pathname.replace(/\/$/,"")===new URL(c.url).pathname)direct.add(c.url);
   }
   for(const [i,c] of list.entries())if(counts.get(c.n)>1){c.dup=true;c.id=String(i+1)}
-  return {title,list,direct};
+  return {title,list,direct,series:cover};
 }
 

@@ -78,7 +78,7 @@ function indexRecords(tags,entries,strings=[]){
 }
 
 const KINDLE_LANGUAGE={vi:42,en:9,ja:17,ko:18,zh:4,fr:12};
-// A small copy of the first page for the library.
+// A small copy of the cover for the library.
 async function thumbnail(blob){
   if(typeof createImageBitmap==="undefined")return blob;
   const bm=await createImageBitmap(blob);
@@ -88,7 +88,7 @@ async function thumbnail(blob){
     return await jpeg(c);
   }finally{bm.close()}
 }
-// pages: [{blob (JPEG),w,h}]. opt: {lang, dir, size "1264x1680", toc [{title,index}]}.
+// pages: [{blob (JPEG),w,h}]. opt: {lang, dir, size "1264x1680", toc [{title,index}], cover {blob}}.
 async function buildAzw3(pages,title,opt,signal){
   signal?.throwIfAborted();
   if(!pages.length)throw Error("No pages to save.");
@@ -134,7 +134,8 @@ async function buildAzw3(pages,title,opt,signal){
 
   // calibre rewrites the cover and thumbnail when it sends a book, so they are
   // copies: pointing them at page 1 would make it recompress that page.
-  const firstImage=add([...pages.map(p=>p.blob),pages[0].blob,await thumbnail(pages[0].blob)]);
+  const cover=opt.cover?.blob||pages[0].blob;
+  const firstImage=add([...pages.map(p=>p.blob),cover,await thumbnail(cover)]);
   signal?.throwIfAborted();
   const fdst=add([joinBytes(["FDST",u32(12,2,0,markupEnd,markupEnd,text.length)])]);
   const flis=add([joinBytes(["FLIS",u32(8,0x410000,0,NONE,0x10003,3,1,NONE)])]);

@@ -19,4 +19,5 @@ built `Chapter Shelf.exe` to test a packaged build.
 
 `test-azw3.py` runs the real extension and the real desktop app on local files
 and reads the AZW3 back with `check_azw3.py`. Add `extension` or `desktop` to run
-one half; the halves can run at the same time.
+one half; the halves can run at the same time. `test-cover.py extension` and
+`test-cover.py desktop` check series covers, the page 1 fallback and the picker.

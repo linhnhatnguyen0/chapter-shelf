@@ -124,6 +124,27 @@ async function verifyImage(blob,item){
   return {blob,ext,width:item.width,height:item.height};
 }
 
+// The images in a saved page (MHTML): address -> function that decodes it.
+function mhtmlImages(text){
+  const header=text.slice(0,4096).split(/\r?\n\r?\n/)[0];
+  const boundary=header.match(/\bboundary="?([^"\s;]+)/i)?.[1];
+  if(!boundary)throw Error("Chrome did not return a readable page archive.");
+  const images=new Map();
+  for(const part of text.split("--"+boundary)){
+    const cut=part.search(/\r?\n\r?\n/);
+    if(cut<0)continue;
+    const headers=part.slice(0,cut).replace(/\r?\n[ \t]+/g,"");
+    const location=headers.match(/^Content-Location:[ \t]*(.+)$/im)?.[1].trim();
+    const type=headers.match(/^Content-Type:[ \t]*([^;\s]+)/im)?.[1].toLowerCase();
+    if(!location||images.has(location)||!/^Content-Transfer-Encoding:\s*base64\s*$/im.test(headers)||!type?.startsWith("image/"))continue;
+    images.set(location,()=>{
+      const bytes=atob(part.slice(cut)),data=new Uint8Array(bytes.length);
+      for(let j=0;j<data.length;j++)data[j]=bytes.charCodeAt(j);
+      return new Blob([data],{type});
+    });
+  }
+  return images;
+}
 // Chrome archives the current page locally. Keep only the exact numbered
 // reader resources, in DOM order. Never render archive HTML or save the tab.
 async function captureChapter(items,url,signal,key="hi"){
@@ -140,27 +161,14 @@ async function captureChapter(items,url,signal,key="hi"){
   const archiveBlob=await chrome.pageCapture.saveAsMHTML({tabId});
   await checkTab();
   if(!archiveBlob)throw Error("Chrome could not save the reader tab. Check that the chapter is visible.");
-  const text=await archiveBlob.text();
-  const header=text.slice(0,4096).split(/\r?\n\r?\n/)[0];
-  const boundary=header.match(/\bboundary="?([^"\s;]+)/i)?.[1];
-  if(!boundary)throw Error("Chrome did not return a readable page archive.");
+  const saved=mhtmlImages(await archiveBlob.text());
   const files=new Array(items.length);
   let count=0;
-  for(const part of text.split("--"+boundary)){
+  for(const [location,i] of wanted){
     signal.throwIfAborted();
-    const cut=part.search(/\r?\n\r?\n/);
-    if(cut<0)continue;
-    const headers=part.slice(0,cut).replace(/\r?\n[ \t]+/g,"");
-    const location=headers.match(/^Content-Location:[ \t]*(.+)$/im)?.[1].trim();
-    if(!wanted.has(location))continue;
-    const i=wanted.get(location);
-    if(files[i])continue;
-    const type=headers.match(/^Content-Type:[ \t]*([^;\s]+)/im)?.[1].toLowerCase();
-    if(!/^Content-Transfer-Encoding:\s*base64\s*$/im.test(headers)||!type?.startsWith("image/"))continue;
-    const bytes=atob(part.slice(cut));
-    const data=new Uint8Array(bytes.length);
-    for(let j=0;j<data.length;j++)data[j]=bytes.charCodeAt(j);
-    files[i]=await verifyImage(new Blob([data],{type}),items[i]);
+    const image=saved.get(location);
+    if(!image)continue;
+    files[i]=await verifyImage(image(),items[i]);
     report("Checking loaded images · "+(++count)+" of "+items.length);
   }
   if(count!==items.length){
